@@ -23,6 +23,8 @@ export const NAV_PRIMARY: readonly NavItem[] = [
 export const NAV_MORE: readonly NavItem[] = [
   { href: "/scrapers", label: "Scrapers" },
   { href: "/data-health", label: "Data health" },
+  // Untuk semua user login: request dikirim dengan sesi user sendiri, jadi RBAC API yang membatasi.
+  { href: "/api-docs", label: "API docs" },
   // Admin punya beberapa sub-route (`/admin/roles`, ...): aktif untuk semua `/admin/*`.
   { href: "/admin/users", label: "Admin", match: "/admin" },
 ];
