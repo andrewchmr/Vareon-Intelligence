@@ -171,3 +171,32 @@ class ApiToken(Base):
     last_used_at: Mapped[datetime.datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime.datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_by: Mapped[str | None] = mapped_column(String(200))
+
+
+class PersonalAccessToken(Base):
+    """Personal access token (`vrp_`): token yang bertindak SEBAGAI user pemiliknya (role,
+    permission, dan client dibaca live dari `users` tiap request, bukan di-snapshot di sini).
+    Beda dengan `ApiToken` (token mesin `vrn_`, punya scope/TLP sendiri). Hanya sha256 yang
+    disimpan; `expires_at` wajib (tidak ada token abadi); baris dicabut tetap disimpan untuk
+    audit. Ikut terhapus bila user dihapus (CASCADE)."""
+
+    __tablename__ = "personal_access_tokens"
+    __table_args__ = (CheckConstraint("access IN ('read','full')", name="access"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    token_prefix: Mapped[str] = mapped_column(String(12), nullable=False)
+    token_hash: Mapped[str] = mapped_column(CHAR(64), nullable=False, unique=True)
+    access: Mapped[str] = mapped_column(String(8), nullable=False)
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    expires_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_used_at: Mapped[datetime.datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime.datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_by: Mapped[str | None] = mapped_column(String(200))
+
+    user: Mapped[User] = relationship(lazy="joined")

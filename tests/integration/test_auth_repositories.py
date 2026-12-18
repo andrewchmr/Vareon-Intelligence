@@ -3,14 +3,18 @@
 
 from __future__ import annotations
 
+import datetime
+
 import pytest
 from cti_core.db.repositories.auth import (
     AsyncAuditLogRepo,
     AsyncClientRepo,
     AsyncPasswordPolicyRepo,
+    AsyncPersonalTokenRepo,
     AsyncRoleRepo,
     AsyncUserRepo,
 )
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -319,3 +323,122 @@ class TestAsyncPasswordPolicyRepo:
         )
         policy = await repo.get()
         assert policy["min_length"] == 16
+
+
+class TestAsyncPersonalTokenRepo:
+    """Personal access token (`vrp_`): token yang bertindak sebagai user. Hanya sha256 disimpan."""
+
+    _NOW = datetime.datetime(2026, 12, 18, 12, 0, tzinfo=datetime.UTC)
+
+    async def _make_user(self, session: AsyncSession, username: str = "alice") -> int:
+        await AsyncRoleRepo(session).upsert_system_role(
+            name="analyst", display_name="Analyst", permissions=[]
+        )
+        await AsyncClientRepo(session).ensure_default()
+        user = await AsyncUserRepo(session).create(
+            username=username, password_hash="h", role_name="analyst", client_ids=["default"]
+        )
+        return user.id
+
+    async def _make_token(
+        self,
+        repo: AsyncPersonalTokenRepo,
+        user_id: int,
+        token_hash: str,
+        *,
+        expires_at: datetime.datetime | None = None,
+    ):  # type: ignore[no-untyped-def]
+        return await repo.create(
+            user_id=user_id,
+            name="ci",
+            token_prefix=token_hash[:12],
+            token_hash=token_hash,
+            access="full",
+            expires_at=expires_at or self._NOW + datetime.timedelta(days=90),
+        )
+
+    async def test_pat_create_and_get_by_hash(self, async_db_session: AsyncSession) -> None:
+        user_id = await self._make_user(async_db_session)
+        repo = AsyncPersonalTokenRepo(async_db_session)
+        created = await self._make_token(repo, user_id, "a" * 64)
+        async_db_session.expire_all()
+
+        fetched = await repo.get_by_hash("a" * 64)
+        assert fetched is not None
+        assert fetched.id == created.id
+        assert fetched.access == "full"
+        assert fetched.created_at is not None
+        # user + clients sudah ter-load: tidak ada lazy load async yang meledak
+        assert fetched.user.username == "alice"
+        assert [c.client_id for c in fetched.user.clients] == ["default"]
+
+    async def test_pat_cascade_on_user_delete(self, async_db_session: AsyncSession) -> None:
+        from cti_core.db.models.auth import User
+
+        user_id = await self._make_user(async_db_session)
+        repo = AsyncPersonalTokenRepo(async_db_session)
+        await self._make_token(repo, user_id, "b" * 64)
+        await async_db_session.execute(delete(User).where(User.id == user_id))
+        async_db_session.expire_all()
+        assert await repo.get_by_hash("b" * 64) is None
+
+    async def test_pat_count_active_ignores_revoked_and_expired(
+        self, async_db_session: AsyncSession
+    ) -> None:
+        user_id = await self._make_user(async_db_session)
+        repo = AsyncPersonalTokenRepo(async_db_session)
+        await self._make_token(repo, user_id, "1" * 64)
+        revoked = await self._make_token(repo, user_id, "2" * 64)
+        await repo.revoke(revoked, by="alice")
+        await self._make_token(
+            repo, user_id, "3" * 64, expires_at=self._NOW - datetime.timedelta(seconds=1)
+        )
+        assert await repo.count_active(user_id, self._NOW) == 1
+
+    async def test_pat_revoke_idempotent(self, async_db_session: AsyncSession) -> None:
+        user_id = await self._make_user(async_db_session)
+        repo = AsyncPersonalTokenRepo(async_db_session)
+        token = await self._make_token(repo, user_id, "4" * 64)
+        await repo.revoke(token, by="alice")
+        first = token.revoked_at
+        assert first is not None
+        await repo.revoke(token, by="admin")
+        assert token.revoked_at == first
+        assert token.revoked_by == "alice"
+
+    async def test_pat_revoke_all_for_user(self, async_db_session: AsyncSession) -> None:
+        alice = await self._make_user(async_db_session)
+        bob = (
+            await AsyncUserRepo(async_db_session).create(
+                username="bob", password_hash="h", role_name="analyst", client_ids=["default"]
+            )
+        ).id
+        repo = AsyncPersonalTokenRepo(async_db_session)
+        await self._make_token(repo, alice, "5" * 64)
+        await self._make_token(repo, alice, "6" * 64)
+        other_id = (await self._make_token(repo, bob, "7" * 64)).id
+
+        assert await repo.revoke_all_for_user(alice, by="system") == 2
+        async_db_session.expire_all()
+        assert await repo.count_active(alice, self._NOW) == 0
+        bob_tokens = await repo.list_for_user(bob)
+        assert [t.id for t in bob_tokens] == [other_id]
+        assert bob_tokens[0].revoked_at is None
+
+    async def test_pat_touch_throttled(self, async_db_session: AsyncSession) -> None:
+        user_id = await self._make_user(async_db_session)
+        repo = AsyncPersonalTokenRepo(async_db_session)
+        token = await self._make_token(repo, user_id, "8" * 64)
+
+        await repo.touch(token.id, self._NOW)
+        await async_db_session.refresh(token)
+        assert token.last_used_at == self._NOW
+
+        await repo.touch(token.id, self._NOW + datetime.timedelta(seconds=30))
+        await async_db_session.refresh(token)
+        assert token.last_used_at == self._NOW
+
+        later = self._NOW + datetime.timedelta(seconds=61)
+        await repo.touch(token.id, later)
+        await async_db_session.refresh(token)
+        assert token.last_used_at == later
