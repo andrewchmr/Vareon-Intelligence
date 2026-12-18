@@ -7,7 +7,6 @@ from __future__ import annotations
 import datetime
 
 from cti_core.config import get_settings
-from cti_core.db.models.auth import User
 from cti_core.db.repositories.auth import (
     AsyncAuditLogRepo,
     AsyncClientRepo,
@@ -28,6 +27,7 @@ from cti_api.deps import (
     require_auth,
     require_permission,
 )
+from cti_api.personal_tokens import user_client_ids
 from cti_api.rate_limit import (
     check_password_lockout,
     clear_password_failures,
@@ -57,10 +57,6 @@ _INIT_LOCK_KEY = 7_261_001  # pg_advisory_xact_lock untuk bootstrap /init
 
 def _pw_error(errors: list[str]) -> HTTPException:
     return HTTPException(status_code=422, detail=f"Password missing: {', '.join(errors)}")
-
-
-def _user_client_ids(user: User) -> list[str]:
-    return [uc.client_id for uc in user.clients] or ["default"]
 
 
 # ── Policy ───────────────────────────────────────────────────
@@ -123,7 +119,7 @@ async def login(
         )
     if not verify_password(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid credentials")
-    client_ids = _user_client_ids(user)
+    client_ids = user_client_ids(user)
     token = create_token(
         user.username, user.role_name, client_ids=client_ids, force_pw_change=user.force_pw_change
     )
@@ -250,17 +246,24 @@ async def me(
         for cid, doc in zip(client_ids, client_docs, strict=True)
     }
     first_countries = clients_map.get(client_ids[0], []) if client_ids else []
-    # `require_auth` sudah menerima header ini, jadi decode tidak bisa gagal. Tidak ada refresh
-    # token, jadi `iat` = waktu sign-in sesi ini. Sengaja tidak ditaruh di `AuthedUser`: akan
-    # bocor ke setiap `{**user}`.
-    iat = decode_token(authorization.split(" ", 1)[1]).get("iat") if authorization else None
+    # Jalur JWT: `require_auth` sudah menerima header ini, jadi decode tidak bisa gagal. Tidak ada
+    # refresh token, jadi `iat` = waktu sign-in sesi ini. Sengaja tidak ditaruh di `AuthedUser`:
+    # akan bocor ke setiap `{**user}`. Personal access token (`vrp_`) bukan JWT dan tidak punya
+    # sesi sign-in: `signed_in_at` null.
+    via_jwt = user.get("via", "jwt") == "jwt"
+    iat = (
+        decode_token(authorization.split(" ", 1)[1]).get("iat")
+        if authorization and via_jwt
+        else None
+    )
     signed_in_at = (
         datetime.datetime.fromtimestamp(iat, datetime.UTC).isoformat()
         if isinstance(iat, int)
         else None
     )
+    # `via` tidak dikirim: bentuk respons `/me` tetap sama seperti sebelum PAT ada.
     return {
-        **user,
+        **{k: v for k, v in user.items() if k != "via"},
         "signed_in_at": signed_in_at,
         "client_countries": first_countries,
         "clients_map": clients_map,
