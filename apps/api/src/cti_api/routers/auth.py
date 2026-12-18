@@ -10,6 +10,7 @@ from cti_core.config import get_settings
 from cti_core.db.repositories.auth import (
     AsyncAuditLogRepo,
     AsyncClientRepo,
+    AsyncPersonalTokenRepo,
     AsyncRoleRepo,
     AsyncUserRepo,
 )
@@ -26,6 +27,7 @@ from cti_api.deps import (
     request_ip,
     require_auth,
     require_permission,
+    require_session_auth,
 )
 from cti_api.personal_tokens import user_client_ids
 from cti_api.rate_limit import (
@@ -154,7 +156,7 @@ async def logout(
     response: Response,
     authorization: str | None = Header(None),
     redis: Redis = Depends(get_redis),
-    _user: AuthedUser = Depends(require_auth),
+    _user: AuthedUser = Depends(require_session_auth),
 ) -> dict[str, bool]:
     response.delete_cookie(key="cti_auth", path="/")
     # token yang sudah lolos `require_auth` pasti ter-decode; cabut supaya tidak bisa dipakai lagi
@@ -169,7 +171,7 @@ async def change_password(
     request: Request,
     session: AsyncSession = Depends(get_db),
     redis: Redis = Depends(get_redis),
-    user: AuthedUser = Depends(require_auth),
+    user: AuthedUser = Depends(require_session_auth),
 ) -> dict[str, bool]:
     current = await AsyncUserRepo(session).get_by_username(user["username"])
     if current is None:
@@ -197,6 +199,8 @@ async def change_password(
     )
     if not ok:
         raise HTTPException(status_code=404, detail="User not found")
+    # password berganti: semua PAT user ikut dicabut (token tidak boleh selamat dari rotasi)
+    await AsyncPersonalTokenRepo(session).revoke_all_for_user(current.id, by=user["username"])
     await AsyncAuditLogRepo(session).write(
         username=user["username"], action="change_password", ip_address=request_ip(request)
     )
@@ -373,6 +377,8 @@ async def reset_user_password(
     )
     if not ok:
         raise HTTPException(status_code=404, detail="User not found")
+    if target is not None:
+        await AsyncPersonalTokenRepo(session).revoke_all_for_user(target.id, by=admin["username"])
     await AsyncAuditLogRepo(session).write(
         username=admin["username"],
         action="reset_password",
