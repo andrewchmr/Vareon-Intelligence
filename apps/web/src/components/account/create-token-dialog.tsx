@@ -146,7 +146,8 @@ function CreateTokenBody({ onClose }: { onClose: () => void }) {
 /** Tampilan sekali-lihat: token + tombol salin + contoh curl. Token tidak disimpan di luar state ini. */
 function RevealToken({ created, onDone }: { created: PersonalTokenCreated; onDone: () => void }) {
   const [note, setNote] = useState<string | null>(null);
-  const curl = `curl -H "Authorization: Bearer ${created.token}" ${window.location.origin}/api/auth/me`;
+  // Bukan /api/auth/me: route itu milik Next (baca cookie sesi) dan nginx tidak meneruskannya ke cti-api.
+  const curl = `curl -H "Authorization: Bearer ${created.token}" "${window.location.origin}/api/articles?page=1&page_size=1"`;
 
   async function copy(text: string) {
     try {
