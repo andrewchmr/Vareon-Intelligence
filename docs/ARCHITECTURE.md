@@ -541,10 +541,39 @@ Pagination and TAXII `added_after` use a dedicated clock, `indicators.feed_chang
 `indicators` and `indicator_tags` so every write path moves it, and not by confidence or enrichment updates. The clock is
 `clock_timestamp()` (statement time of the write), and a 60 s settle lag covers write -> commit. STIX ids are
 `uuid5(NAMESPACE_DNS, "<type>:<value>")`, stored in `indicators.stix_id` and shared with the snapshot export. nginx forwards
-only `/taxii2/` and `/api/v2/` to `api:8000`; the rest of the API stays behind the web BFF. Known
+`/taxii2/` and `/api/` to `api:8000` (since 0.8.22, see 3.9.1); the web BFF keeps only its own routes. Known
 limitations (spec risks R7-R9): a hard delete is not a retraction (revoke via FP instead); un-revoking re-publishes the same
 `indicator--` id without `revoked`; expiry is time-based and does not move the clock, so consumers evaluate `valid_until`.
 Spec: `docs/superpowers/specs/2026-10-29-p7b-machine-api-design.md`.
+
+#### 3.9.1 Personal access tokens (0.8.22)
+
+A logged-in user can mint a personal access token (PAT) to call the whole `/api/*` surface from curl, Postman or a script,
+acting as themselves. This is separate from the machine tokens above (`vrn_`, `api_tokens`, `/api/v2/*`, TAXII), which are
+unchanged.
+
+- Format `vrp_` + `secrets.token_urlsafe(32)`. Only the sha256 hex is stored in `personal_access_tokens` (migration
+  `c4f1a9e2d7b3`) plus `token_prefix` (first 12 chars) for display; the plaintext appears once, in the create response,
+  and never in logs or audit.
+- `access` is `read` (GET/HEAD only, anything else is `403 "Read-only token"`, including read-only POSTs such as
+  `/api/cve/cisa-lookup`) or `full`. Expiry is required: 1-365 days, default 90. At most 20 active (not revoked, not
+  expired) tokens per user, else `409`.
+- `get_current_user` has a `vrp_` branch next to the JWT path: it loads the user from Postgres on every request and builds
+  the same `AuthedUser`, so role, permissions, client list (same fallback as login when the user has no `user_clients`
+  rows) and the force-password-change state are live, not frozen at creation. A role change applies to the next call.
+  Invalid, revoked, expired or user-missing tokens give `401 "Invalid or expired token"`, the same text as the JWT path.
+- A PAT cannot manage PATs, change the password or log out (`403 "Not allowed with a personal access token"`). The user's
+  own password change and an admin password reset revoke all of that user's PATs; role and client changes do not.
+- Management: own tokens at `/api/auth/tokens` (JWT session only); admins list and revoke at `/api/admin/personal-tokens`
+  (`manage_users`). Audit actions `pat_create` and `pat_revoke`. Web UI: avatar menu, "Personal access tokens"
+  (`/account/tokens`); admin list under `/admin/tokens`.
+- Routing: nginx sends `/api/` to cti-api, except `/api/proxy/` and `^/api/auth/(login|logout|me)$`, which stay on web
+  (they read the httpOnly session cookie), and `= /api/auth/init`, which returns 404 publicly. Consequence: on the public
+  host `/api/auth/me` with a PAT is answered by web and returns 401; test a PAT with e.g. `/api/articles`. Without nginx
+  (dev) a Next `fallback` rewrite forwards the rest of `/api/` to `API_BASE_URL`, which also exposes `/api/auth/init`
+  (dev only).
+- `/api-docs` is stock Swagger UI (`swagger-ui-dist`) in its own tab. With Authorize filled with a PAT, requests go
+  straight to `/api/...` and the shown curl is copyable; with Authorize empty they go through `/api/proxy` with the session.
 
 ### 3.10 Entity model (P7c)
 
