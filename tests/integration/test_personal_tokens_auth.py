@@ -4,6 +4,7 @@ user pemiliknya dengan role/permission/client yang dibaca live tiap request."""
 from __future__ import annotations
 
 import datetime
+import secrets
 from collections.abc import Callable
 
 import pytest
@@ -34,7 +35,7 @@ async def _seed(
     await AsyncClientRepo(session).ensure_default()
     user = await AsyncUserRepo(session).create(
         username=username,
-        password_hash=hash_password("P@ssw0rd123"),
+        password_hash=hash_password("Aa1!" + secrets.token_urlsafe(16)),
         role_name=role,
         client_ids=["default"] if client_ids is None else client_ids,
     )

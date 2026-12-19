@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import secrets
 from collections.abc import Callable
 
 import pytest
@@ -21,7 +22,9 @@ pytestmark = pytest.mark.asyncio
 
 URL = "/api/auth/tokens"
 ADMIN_URL = "/api/admin/personal-tokens"
-_PASSWORD = "P@ssw0rd123"
+# Password uji dibangkitkan saat runtime (bukan literal) supaya pemindai secret tidak menandainya.
+_PASSWORD = "Aa1!" + secrets.token_urlsafe(16)
+_NEW_PASSWORD = "Bb2@" + secrets.token_urlsafe(16)
 _FORBIDDEN = "Not allowed with a personal access token"
 
 
@@ -176,7 +179,7 @@ async def test_pat_cannot_change_password_or_logout(
     r = await api_client.post(
         "/api/auth/change-password",
         headers=_bearer(token),
-        json={"current_password": _PASSWORD, "new_password": "NewP@ssw0rd456"},
+        json={"current_password": _PASSWORD, "new_password": _NEW_PASSWORD},
     )
     assert r.status_code == 403
     assert r.json()["detail"] == _FORBIDDEN
@@ -196,7 +199,7 @@ async def test_change_password_revokes_pats(
     r = await api_client.post(
         "/api/auth/change-password",
         headers=auth_header(username="alice", role="analyst"),
-        json={"current_password": _PASSWORD, "new_password": "NewP@ssw0rd456"},
+        json={"current_password": _PASSWORD, "new_password": _NEW_PASSWORD},
     )
     assert r.status_code == 200
     api_session.expire_all()
@@ -216,7 +219,7 @@ async def test_admin_reset_revokes_pats(
     r = await api_client.post(
         "/api/auth/users/alice/reset-password",
         headers=auth_header(role="admin"),
-        json={"new_password": "NewP@ssw0rd456"},
+        json={"new_password": _NEW_PASSWORD},
     )
     assert r.status_code == 200
     api_session.expire_all()
@@ -291,7 +294,7 @@ async def test_pat_cannot_reset_password(
     r = await api_client.post(
         "/api/auth/users/root-admin/reset-password",
         headers=_bearer(token),
-        json={"new_password": "NewP@ssw0rd456"},
+        json={"new_password": _NEW_PASSWORD},
     )
     assert r.status_code == 403
     assert r.json()["detail"] == _FORBIDDEN
@@ -316,7 +319,7 @@ async def test_password_lockout_revokes_pats(
         r = await api_client.post(
             "/api/auth/change-password",
             headers=auth_header(username="alice", role="analyst"),
-            json={"current_password": "wrong-password", "new_password": "NewP@ssw0rd456"},
+            json={"current_password": "wrong-password", "new_password": _NEW_PASSWORD},
         )
         assert r.status_code == 400
     api_session.expire_all()
