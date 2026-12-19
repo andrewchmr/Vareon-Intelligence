@@ -7,10 +7,10 @@ from __future__ import annotations
 import datetime
 
 from cti_core.config import get_settings
-from cti_core.db.models.auth import User
 from cti_core.db.repositories.auth import (
     AsyncAuditLogRepo,
     AsyncClientRepo,
+    AsyncPersonalTokenRepo,
     AsyncRoleRepo,
     AsyncUserRepo,
 )
@@ -27,7 +27,10 @@ from cti_api.deps import (
     request_ip,
     require_auth,
     require_permission,
+    require_permission_session_only,
+    require_session_auth,
 )
+from cti_api.personal_tokens import user_client_ids
 from cti_api.rate_limit import (
     check_password_lockout,
     clear_password_failures,
@@ -57,10 +60,6 @@ _INIT_LOCK_KEY = 7_261_001  # pg_advisory_xact_lock untuk bootstrap /init
 
 def _pw_error(errors: list[str]) -> HTTPException:
     return HTTPException(status_code=422, detail=f"Password missing: {', '.join(errors)}")
-
-
-def _user_client_ids(user: User) -> list[str]:
-    return [uc.client_id for uc in user.clients] or ["default"]
 
 
 # ── Policy ───────────────────────────────────────────────────
@@ -123,7 +122,7 @@ async def login(
         )
     if not verify_password(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid credentials")
-    client_ids = _user_client_ids(user)
+    client_ids = user_client_ids(user)
     token = create_token(
         user.username, user.role_name, client_ids=client_ids, force_pw_change=user.force_pw_change
     )
@@ -158,10 +157,11 @@ async def logout(
     response: Response,
     authorization: str | None = Header(None),
     redis: Redis = Depends(get_redis),
-    _user: AuthedUser = Depends(require_auth),
+    _user: AuthedUser = Depends(require_session_auth),
 ) -> dict[str, bool]:
     response.delete_cookie(key="cti_auth", path="/")
-    # token yang sudah lolos `require_auth` pasti ter-decode; cabut supaya tidak bisa dipakai lagi
+    # token yang sudah lolos `require_session_auth` pasti ter-decode; cabut supaya tidak bisa
+    # dipakai lagi
     if authorization:
         await revoke_token(redis, decode_token(authorization.split(" ", 1)[1]))
     return {"ok": True}
@@ -173,7 +173,7 @@ async def change_password(
     request: Request,
     session: AsyncSession = Depends(get_db),
     redis: Redis = Depends(get_redis),
-    user: AuthedUser = Depends(require_auth),
+    user: AuthedUser = Depends(require_session_auth),
 ) -> dict[str, bool]:
     current = await AsyncUserRepo(session).get_by_username(user["username"])
     if current is None:
@@ -189,7 +189,7 @@ async def change_password(
     except ValueError:  # bcrypt menolak password > 72 byte: itu tebakan yang salah, bukan 500
         password_ok = False
     if not password_ok:
-        await note_password_failure(redis, user["username"])
+        await note_password_failure(redis, user["username"], session)
         raise HTTPException(status_code=400, detail="Current password is incorrect")
     await clear_password_failures(redis, user["username"])
     policy = await policy_service.get_policy(session)
@@ -201,6 +201,8 @@ async def change_password(
     )
     if not ok:
         raise HTTPException(status_code=404, detail="User not found")
+    # password berganti: semua PAT user ikut dicabut (token tidak boleh selamat dari rotasi)
+    await AsyncPersonalTokenRepo(session).revoke_all_for_user(current.id, by=user["username"])
     await AsyncAuditLogRepo(session).write(
         username=user["username"], action="change_password", ip_address=request_ip(request)
     )
@@ -250,17 +252,24 @@ async def me(
         for cid, doc in zip(client_ids, client_docs, strict=True)
     }
     first_countries = clients_map.get(client_ids[0], []) if client_ids else []
-    # `require_auth` sudah menerima header ini, jadi decode tidak bisa gagal. Tidak ada refresh
-    # token, jadi `iat` = waktu sign-in sesi ini. Sengaja tidak ditaruh di `AuthedUser`: akan
-    # bocor ke setiap `{**user}`.
-    iat = decode_token(authorization.split(" ", 1)[1]).get("iat") if authorization else None
+    # Jalur JWT: `require_auth` sudah menerima header ini, jadi decode tidak bisa gagal. Tidak ada
+    # refresh token, jadi `iat` = waktu sign-in sesi ini. Sengaja tidak ditaruh di `AuthedUser`:
+    # akan bocor ke setiap `{**user}`. Personal access token (`vrp_`) bukan JWT dan tidak punya
+    # sesi sign-in: `signed_in_at` null.
+    via_jwt = user.get("via", "jwt") == "jwt"
+    iat = (
+        decode_token(authorization.split(" ", 1)[1]).get("iat")
+        if authorization and via_jwt
+        else None
+    )
     signed_in_at = (
         datetime.datetime.fromtimestamp(iat, datetime.UTC).isoformat()
         if isinstance(iat, int)
         else None
     )
+    # `via` tidak dikirim: bentuk respons `/me` tetap sama seperti sebelum PAT ada.
     return {
-        **user,
+        **{k: v for k, v in user.items() if k != "via"},
         "signed_in_at": signed_in_at,
         "client_countries": first_countries,
         "clients_map": clients_map,
@@ -352,7 +361,7 @@ async def reset_user_password(
     request: Request,
     session: AsyncSession = Depends(get_db),
     redis: Redis = Depends(get_redis),
-    admin: AuthedUser = Depends(require_permission("reset_password")),
+    admin: AuthedUser = Depends(require_permission_session_only("reset_password")),
 ) -> dict[str, bool]:
     await _forbid_admin_touching_superadmin(session, admin, username)
     user_repo = AsyncUserRepo(session)
@@ -370,6 +379,8 @@ async def reset_user_password(
     )
     if not ok:
         raise HTTPException(status_code=404, detail="User not found")
+    if target is not None:
+        await AsyncPersonalTokenRepo(session).revoke_all_for_user(target.id, by=admin["username"])
     await AsyncAuditLogRepo(session).write(
         username=admin["username"],
         action="reset_password",

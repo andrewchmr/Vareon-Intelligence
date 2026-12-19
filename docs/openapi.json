@@ -24,6 +24,103 @@
         "title": "AddAccountRequest",
         "type": "object"
       },
+      "AdminPersonalTokenOut": {
+        "properties": {
+          "access": {
+            "enum": [
+              "read",
+              "full"
+            ],
+            "title": "Access",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "revoked_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked By"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "expired",
+              "revoked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "token_prefix": {
+            "title": "Token Prefix",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "token_prefix",
+          "access",
+          "created_at",
+          "expires_at",
+          "last_used_at",
+          "revoked_at",
+          "status",
+          "username",
+          "revoked_by"
+        ],
+        "title": "AdminPersonalTokenOut",
+        "type": "object"
+      },
       "AliasCreate": {
         "properties": {
           "alias": {
@@ -8166,6 +8263,202 @@
         "title": "PasswordResetRequest",
         "type": "object"
       },
+      "PersonalTokenCreate": {
+        "properties": {
+          "access": {
+            "enum": [
+              "read",
+              "full"
+            ],
+            "title": "Access",
+            "type": "string"
+          },
+          "expires_in_days": {
+            "default": 90,
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Expires In Days",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "access"
+        ],
+        "title": "PersonalTokenCreate",
+        "type": "object"
+      },
+      "PersonalTokenCreated": {
+        "properties": {
+          "access": {
+            "enum": [
+              "read",
+              "full"
+            ],
+            "title": "Access",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "expired",
+              "revoked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          },
+          "token_prefix": {
+            "title": "Token Prefix",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "token_prefix",
+          "access",
+          "created_at",
+          "expires_at",
+          "last_used_at",
+          "revoked_at",
+          "status",
+          "token"
+        ],
+        "title": "PersonalTokenCreated",
+        "type": "object"
+      },
+      "PersonalTokenOut": {
+        "properties": {
+          "access": {
+            "enum": [
+              "read",
+              "full"
+            ],
+            "title": "Access",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "expired",
+              "revoked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "token_prefix": {
+            "title": "Token Prefix",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "token_prefix",
+          "access",
+          "created_at",
+          "expires_at",
+          "last_used_at",
+          "revoked_at",
+          "status"
+        ],
+        "title": "PersonalTokenOut",
+        "type": "object"
+      },
       "PipelineHealthOut": {
         "properties": {
           "last_24h": {
@@ -12654,15 +12947,141 @@
       "apiToken": {
         "scheme": "bearer",
         "type": "http"
+      },
+      "bearerAuth": {
+        "description": "JWT from /api/auth/login or a personal access token vrp_...",
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
   "info": {
     "title": "Vareon Intelligence API",
-    "version": "0.8.21"
+    "version": "0.8.22"
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/admin/personal-tokens": {
+      "get": {
+        "operationId": "list_all_tokens_api_admin_personal_tokens_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminPersonalTokenOut"
+                  },
+                  "title": "Response List All Tokens Api Admin Personal Tokens Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List All Tokens",
+        "tags": [
+          "personal-tokens"
+        ]
+      }
+    },
+    "/api/admin/personal-tokens/{token_id}": {
+      "delete": {
+        "operationId": "admin_revoke_token_api_admin_personal_tokens__token_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token_id",
+            "required": true,
+            "schema": {
+              "title": "Token Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPersonalTokenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Admin Revoke Token",
+        "tags": [
+          "personal-tokens"
+        ]
+      }
+    },
     "/api/api-tokens": {
       "get": {
         "operationId": "list_api_tokens_api_api_tokens_get",
@@ -12710,6 +13129,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Api Tokens",
         "tags": [
           "api-tokens"
@@ -12767,6 +13191,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Create Api Token",
         "tags": [
           "api-tokens"
@@ -12825,6 +13254,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Revoke Api Token",
         "tags": [
           "api-tokens"
@@ -13247,6 +13681,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Articles",
         "tags": [
           "articles"
@@ -13300,6 +13739,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Recompute Confidence All",
         "tags": [
           "articles"
@@ -13387,6 +13831,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Article Dedup Groups",
         "tags": [
           "articles"
@@ -13461,6 +13910,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Article By Id",
         "tags": [
           "articles"
@@ -13521,6 +13975,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Compute Article Confidence",
         "tags": [
           "articles"
@@ -13606,6 +14065,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Set Article Credibility",
         "tags": [
           "articles"
@@ -13668,6 +14132,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Article Inferred Ttps",
         "tags": [
           "articles"
@@ -13727,6 +14196,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Article Iocs",
         "tags": [
           "articles"
@@ -13854,6 +14328,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Attack Navigator Layer",
         "tags": [
           "attack"
@@ -13908,6 +14387,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Attack Status",
         "tags": [
           "attack"
@@ -13969,6 +14453,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Attack Sync",
         "tags": [
           "attack"
@@ -14029,6 +14518,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Attack Sync Single",
         "tags": [
           "attack"
@@ -14135,6 +14629,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Audit Log",
         "tags": [
           "auth"
@@ -14198,6 +14697,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Change Password",
         "tags": [
           "auth"
@@ -14336,6 +14840,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Logout",
         "tags": [
           "auth"
@@ -14387,6 +14896,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Me",
         "tags": [
           "auth"
@@ -14469,9 +14983,197 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Update Pw Policy",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/auth/tokens": {
+      "get": {
+        "operationId": "list_own_tokens_api_auth_tokens_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PersonalTokenOut"
+                  },
+                  "title": "Response List Own Tokens Api Auth Tokens Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List Own Tokens",
+        "tags": [
+          "personal-tokens"
+        ]
+      },
+      "post": {
+        "operationId": "create_own_token_api_auth_tokens_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonalTokenCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalTokenCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create Own Token",
+        "tags": [
+          "personal-tokens"
+        ]
+      }
+    },
+    "/api/auth/tokens/{token_id}": {
+      "delete": {
+        "operationId": "revoke_own_token_api_auth_tokens__token_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token_id",
+            "required": true,
+            "schema": {
+              "title": "Token Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalTokenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Revoke Own Token",
+        "tags": [
+          "personal-tokens"
         ]
       }
     },
@@ -14523,6 +15225,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Users",
         "tags": [
           "auth"
@@ -14582,6 +15289,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Add User",
         "tags": [
           "auth"
@@ -14652,6 +15364,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Update User Client List",
         "tags": [
           "auth"
@@ -14724,6 +15441,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Reset User Password",
         "tags": [
           "auth"
@@ -14794,6 +15516,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Update User Role Endpoint",
         "tags": [
           "auth"
@@ -14921,6 +15648,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Search Families",
         "tags": [
           "catalog"
@@ -14999,6 +15731,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Unhide Family",
         "tags": [
           "catalog"
@@ -15076,6 +15813,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Hide Family",
         "tags": [
           "catalog"
@@ -15191,6 +15933,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Vendors",
         "tags": [
           "catalog"
@@ -15325,6 +16072,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Vendor Families",
         "tags": [
           "catalog"
@@ -15381,6 +16133,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Versions",
         "tags": [
           "changelog"
@@ -15443,6 +16200,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Version",
         "tags": [
           "changelog"
@@ -15497,6 +16259,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Clients",
         "tags": [
           "clients"
@@ -15556,6 +16323,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Post Client",
         "tags": [
           "clients"
@@ -15618,6 +16390,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Remove Client",
         "tags": [
           "clients"
@@ -15686,6 +16463,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Edit Client",
         "tags": [
           "clients"
@@ -15777,6 +16559,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Article Clusters",
         "tags": [
           "intelligence"
@@ -15840,6 +16627,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Campaign Evolution",
         "tags": [
           "intelligence"
@@ -15931,6 +16723,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Recent Campaigns",
         "tags": [
           "intelligence"
@@ -15991,6 +16788,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Cluster Trends",
         "tags": [
           "intelligence"
@@ -16067,6 +16869,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Cve Crossref",
         "tags": [
           "crossref"
@@ -16143,6 +16950,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Pir Crossref",
         "tags": [
           "crossref"
@@ -16219,6 +17031,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Ta Crossref",
         "tags": [
           "crossref"
@@ -16465,6 +17282,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Cves",
         "tags": [
           "cve"
@@ -16659,6 +17481,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Cve Db",
         "tags": [
           "cve-db"
@@ -16709,6 +17536,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Cve Db Meta",
         "tags": [
           "cve-db"
@@ -16783,6 +17615,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Cve Db",
         "tags": [
           "cve-db"
@@ -16852,6 +17689,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Ack Statuses",
         "tags": [
           "cve"
@@ -16930,6 +17772,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Bulk Acknowledge",
         "tags": [
           "cve"
@@ -17008,6 +17855,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Set Bulk False Positive",
         "tags": [
           "cve"
@@ -17078,6 +17930,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Check New Cves",
         "tags": [
           "cve"
@@ -17130,6 +17987,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Cisa Kev Lookup",
         "tags": [
           "cve"
@@ -17214,6 +18076,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Cve Dashboard",
         "tags": [
           "cve"
@@ -17291,6 +18158,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Create Draft Email",
         "tags": [
           "cve"
@@ -17343,6 +18215,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Epss Lookup",
         "tags": [
           "cve"
@@ -17395,6 +18272,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Bulk Exploit Lookup",
         "tags": [
           "cve"
@@ -17585,6 +18467,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Export Cves",
         "tags": [
           "cve"
@@ -17668,6 +18555,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Cve Freshness",
         "tags": [
           "cve"
@@ -17743,6 +18635,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Live Lookup Cve",
         "tags": [
           "cve"
@@ -17796,6 +18693,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Next Ticket Id",
         "tags": [
           "cve"
@@ -17875,6 +18777,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Prioritize Cves",
         "tags": [
           "cve"
@@ -17953,6 +18860,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Purge Orphaned",
         "tags": [
           "cve"
@@ -18154,6 +19066,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Cve Stats",
         "tags": [
           "cve"
@@ -18229,6 +19146,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Teams",
         "tags": [
           "cve"
@@ -18302,6 +19224,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Create Team",
         "tags": [
           "cve"
@@ -18381,6 +19308,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Deactivate Team",
         "tags": [
           "cve"
@@ -18464,6 +19396,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Update Team",
         "tags": [
           "cve"
@@ -18534,6 +19471,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Tech List",
         "tags": [
           "cve"
@@ -18644,6 +19586,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Cve Tickets",
         "tags": [
           "cve"
@@ -18750,6 +19697,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Export Cve Tickets",
         "tags": [
           "cve"
@@ -18829,6 +19781,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Acknowledge",
         "tags": [
           "cve"
@@ -18890,6 +19847,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Single Exploit Lookup",
         "tags": [
           "cve"
@@ -18968,6 +19930,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Remove False Positive",
         "tags": [
           "cve"
@@ -19062,6 +20029,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Set False Positive",
         "tags": [
           "cve"
@@ -19138,6 +20110,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Cve Ticket",
         "tags": [
           "cve"
@@ -19221,6 +20198,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Update Cve Ticket",
         "tags": [
           "cve"
@@ -19334,6 +20316,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Dashboard Stats",
         "tags": [
           "articles"
@@ -19429,6 +20416,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Dashboard Attention",
         "tags": [
           "articles"
@@ -19526,6 +20518,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Dashboard Cve Exposure",
         "tags": [
           "articles"
@@ -19611,6 +20608,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Dashboard Map",
         "tags": [
           "articles"
@@ -19680,6 +20682,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Dashboard Ransomware",
         "tags": [
           "articles"
@@ -19771,6 +20778,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Dashboard Trending",
         "tags": [
           "articles"
@@ -19820,6 +20832,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Data Health",
         "tags": [
           "data-health"
@@ -19949,6 +20966,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Jobs",
         "tags": [
           "enrich-jobs"
@@ -20011,6 +21033,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Accept Job",
         "tags": [
           "enrich-jobs"
@@ -20073,6 +21100,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Reject Job",
         "tags": [
           "enrich-jobs"
@@ -20136,6 +21168,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Retry Job",
         "tags": [
           "enrich-jobs"
@@ -20312,6 +21349,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Entities",
         "tags": [
           "entities"
@@ -20385,6 +21427,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Create Entity",
         "tags": [
           "entities"
@@ -20453,6 +21500,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Resolve Entity",
         "tags": [
           "entities"
@@ -20527,6 +21579,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Entity",
         "tags": [
           "entities"
@@ -20609,6 +21666,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Update Entity",
         "tags": [
           "entities"
@@ -20677,6 +21739,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Add Alias",
         "tags": [
           "entities"
@@ -20760,6 +21827,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Remove Alias",
         "tags": [
           "entities"
@@ -20818,6 +21890,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Attack",
         "tags": [
           "entities"
@@ -20915,6 +21992,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Cves",
         "tags": [
           "entities"
@@ -20996,6 +22078,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Indicators",
         "tags": [
           "entities"
@@ -21065,6 +22152,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Merge",
         "tags": [
           "entities"
@@ -21132,6 +22224,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Merge Preview",
         "tags": [
           "entities"
@@ -21190,6 +22287,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Generate Profile",
         "tags": [
           "entities"
@@ -21248,6 +22350,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Relationships",
         "tags": [
           "entities"
@@ -21333,6 +22440,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Split",
         "tags": [
           "entities"
@@ -21414,6 +22526,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Stories",
         "tags": [
           "entities"
@@ -21484,6 +22601,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Timeline",
         "tags": [
           "entities"
@@ -21558,6 +22680,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Unwatch",
         "tags": [
           "entities"
@@ -21630,6 +22757,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Watch",
         "tags": [
           "entities"
@@ -21697,6 +22829,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Read Brief",
         "tags": [
           "exec-dashboard"
@@ -21777,6 +22914,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Exec Brief",
         "tags": [
           "exec-dashboard"
@@ -21826,6 +22968,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Brief Dates",
         "tags": [
           "exec-dashboard"
@@ -21899,6 +23046,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Dashboard V1",
         "tags": [
           "exec-dashboard"
@@ -22016,6 +23168,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Dashboard V2",
         "tags": [
           "exec-dashboard"
@@ -22119,6 +23276,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Filtered",
         "tags": [
           "filtered-articles"
@@ -22181,6 +23343,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Restore Article",
         "tags": [
           "filtered-articles"
@@ -22230,6 +23397,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Filters",
         "tags": [
           "articles"
@@ -22362,6 +23534,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Hunt Pack",
         "tags": [
           "hunt-packs"
@@ -22433,6 +23610,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Hypothesis",
         "tags": [
           "hunt-packs"
@@ -22502,6 +23684,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Generate Hypothesis",
         "tags": [
           "hunt-packs"
@@ -22565,6 +23752,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Geopolitical Summary",
         "tags": [
           "intelligence"
@@ -22640,6 +23832,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Risk Matrix",
         "tags": [
           "intelligence"
@@ -22810,6 +24007,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Iocs",
         "tags": [
           "iocs"
@@ -22861,6 +24063,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Ioc Allowlist List",
         "tags": [
           "iocs"
@@ -22920,6 +24127,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Ioc Allowlist Add",
         "tags": [
           "iocs"
@@ -22982,6 +24194,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Ioc Allowlist Remove",
         "tags": [
           "iocs"
@@ -23045,6 +24262,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Bulk Delete",
         "tags": [
           "iocs"
@@ -23189,6 +24411,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Export Iocs",
         "tags": [
           "iocs"
@@ -23250,6 +24477,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Ioc Fp Analytics",
         "tags": [
           "iocs"
@@ -23303,6 +24535,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Apply Fp Suggestions",
         "tags": [
           "iocs"
@@ -23354,6 +24591,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Ioc Stats",
         "tags": [
           "iocs"
@@ -23423,6 +24665,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Ioc Ta Links",
         "tags": [
           "iocs"
@@ -23485,6 +24732,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Delete Ioc By Id",
         "tags": [
           "iocs"
@@ -23556,6 +24808,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Ioc Feedback",
         "tags": [
           "iocs"
@@ -23627,6 +24884,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Set Ioc Marking",
         "tags": [
           "iocs"
@@ -23696,6 +24958,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Ioc Detail",
         "tags": [
           "iocs"
@@ -23777,6 +25044,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Add Ioc Tags",
         "tags": [
           "iocs"
@@ -23858,6 +25130,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Add Ioc Threat Actors",
         "tags": [
           "iocs"
@@ -23938,6 +25215,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Remove Ioc Threat Actor",
         "tags": [
           "iocs"
@@ -24023,6 +25305,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Mindmap",
         "tags": [
           "mindmap"
@@ -24116,6 +25403,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Save Mindmap Edit",
         "tags": [
           "mindmap"
@@ -24201,6 +25493,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Regenerate Mindmap",
         "tags": [
           "mindmap"
@@ -24316,6 +25613,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Mitre Ttp Articles",
         "tags": [
           "mitre"
@@ -24376,6 +25678,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "D3Fend Countermeasures",
         "tags": [
           "mitre"
@@ -24498,6 +25805,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Mitre Heatmap",
         "tags": [
           "mitre"
@@ -24628,6 +25940,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Navigator Export",
         "tags": [
           "mitre"
@@ -24758,6 +26075,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Navigator Layer",
         "tags": [
           "mitre"
@@ -24811,6 +26133,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Accounts",
         "tags": [
           "monitored-accounts"
@@ -24868,6 +26195,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Post Account",
         "tags": [
           "monitored-accounts"
@@ -24930,6 +26262,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Delete Account",
         "tags": [
           "monitored-accounts"
@@ -25002,6 +26339,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Patch Toggle",
         "tags": [
           "monitored-accounts"
@@ -25064,6 +26406,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Draft Email",
         "tags": [
           "newsletter"
@@ -25133,6 +26480,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Newsletter History",
         "tags": [
           "newsletter"
@@ -25195,6 +26547,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Preview Newsletter",
         "tags": [
           "newsletter"
@@ -25249,6 +26606,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Source Hints",
         "tags": [
           "newsletter"
@@ -25333,6 +26695,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Suggestion",
         "tags": [
           "newsletter"
@@ -25400,6 +26767,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Rebuild Suggestion",
         "tags": [
           "newsletter"
@@ -25456,6 +26828,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Saved Html",
         "tags": [
           "newsletter"
@@ -25516,6 +26893,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Resend Newsletter",
         "tags": [
           "newsletter"
@@ -25676,6 +27058,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Newsroom Topics",
         "tags": [
           "newsroom"
@@ -25768,6 +27155,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Pirs",
         "tags": [
           "pir"
@@ -25841,6 +27233,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Post Pir",
         "tags": [
           "pir"
@@ -25890,6 +27287,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Pir Options",
         "tags": [
           "pir"
@@ -25950,6 +27352,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Pir Preview",
         "tags": [
           "pir"
@@ -26012,6 +27419,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Remove Pir",
         "tags": [
           "pir"
@@ -26078,6 +27490,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Put Pir",
         "tags": [
           "pir"
@@ -26159,6 +27576,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Pir Articles",
         "tags": [
           "pir"
@@ -26230,6 +27652,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Pir Weekly Coverage",
         "tags": [
           "pir"
@@ -26290,6 +27717,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Pir Export",
         "tags": [
           "pir"
@@ -26346,6 +27778,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Pir Export Docx",
         "tags": [
           "pir"
@@ -26413,6 +27850,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Pir Get Note",
         "tags": [
           "pir"
@@ -26479,6 +27921,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Pir Save Note",
         "tags": [
           "pir"
@@ -26555,6 +28002,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Import Lockfile Endpoint",
         "tags": [
           "pkgvuln"
@@ -26695,6 +28147,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Packages",
         "tags": [
           "pkgvuln"
@@ -26770,6 +28227,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Post Package",
         "tags": [
           "pkgvuln"
@@ -26846,6 +28308,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Remove Package",
         "tags": [
           "pkgvuln"
@@ -26930,6 +28397,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Patch Package",
         "tags": [
           "pkgvuln"
@@ -27004,6 +28476,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Deps",
         "tags": [
           "pkgvuln"
@@ -27090,6 +28567,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Resolve Deps",
         "tags": [
           "pkgvuln"
@@ -27166,6 +28648,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Scan One Package",
         "tags": [
           "pkgvuln"
@@ -27233,6 +28720,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Scan All",
         "tags": [
           "pkgvuln"
@@ -27298,6 +28790,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Pkg Stats",
         "tags": [
           "pkgvuln"
@@ -27496,6 +28993,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Vulns",
         "tags": [
           "pkgvuln"
@@ -27572,6 +29074,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Ack Vuln",
         "tags": [
           "pkgvuln"
@@ -27646,6 +29153,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Related Articles",
         "tags": [
           "ransomware"
@@ -27802,6 +29314,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Victims",
         "tags": [
           "ransomware"
@@ -27858,6 +29375,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Victim Filters",
         "tags": [
           "ransomware"
@@ -27973,6 +29495,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Recap Generate",
         "tags": [
           "recap"
@@ -28025,6 +29552,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Recap Latest",
         "tags": [
           "recap"
@@ -28088,6 +29620,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Recap List",
         "tags": [
           "recap"
@@ -28164,6 +29701,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Recap Get",
         "tags": [
           "recap"
@@ -28244,6 +29786,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Recap Override Scorecard",
         "tags": [
           "recap"
@@ -28304,6 +29851,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Create Relationship",
         "tags": [
           "entities"
@@ -28363,6 +29915,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Revoke Relationship",
         "tags": [
           "entities"
@@ -28514,6 +30071,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Rfis",
         "tags": [
           "rfi"
@@ -28587,6 +30149,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Post Rfi",
         "tags": [
           "rfi"
@@ -28649,6 +30216,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Remove Rfi",
         "tags": [
           "rfi"
@@ -28721,6 +30293,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Rfi By Id",
         "tags": [
           "rfi"
@@ -28787,6 +30364,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Put Rfi",
         "tags": [
           "rfi"
@@ -28841,6 +30423,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Roles",
         "tags": [
           "roles"
@@ -28900,6 +30487,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Add Role",
         "tags": [
           "roles"
@@ -28956,6 +30548,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get All Permissions",
         "tags": [
           "roles"
@@ -29018,6 +30615,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Remove Role",
         "tags": [
           "roles"
@@ -29067,6 +30669,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Scrapers",
         "tags": [
           "scraper"
@@ -29116,6 +30723,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Scraper Health",
         "tags": [
           "scraper"
@@ -29174,6 +30786,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Scraper",
         "tags": [
           "scraper"
@@ -29243,6 +30860,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Update Scraper Config",
         "tags": [
           "scraper"
@@ -29311,6 +30933,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Disable Scraper",
         "tags": [
           "scraper"
@@ -29369,6 +30996,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Dry Run Scraper",
         "tags": [
           "scraper"
@@ -29427,6 +31059,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Enable Scraper",
         "tags": [
           "scraper"
@@ -29521,6 +31158,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Items",
         "tags": [
           "scraper"
@@ -29580,6 +31222,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Reset Scraper Config",
         "tags": [
           "scraper"
@@ -29639,6 +31286,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Reset Scraper Dedup",
         "tags": [
           "scraper"
@@ -29717,6 +31369,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Runs",
         "tags": [
           "scraper"
@@ -29775,6 +31432,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Trigger Scraper",
         "tags": [
           "scraper"
@@ -29824,6 +31486,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Secrets",
         "tags": [
           "secrets"
@@ -29900,6 +31567,11 @@
             "description": "SECRETS_ENCRYPTION_KEYS is not configured on the server"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Delete Secret",
         "tags": [
           "secrets"
@@ -29974,6 +31646,11 @@
             "description": "SECRETS_ENCRYPTION_KEYS is not configured on the server"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Put Secret",
         "tags": [
           "secrets"
@@ -30040,6 +31717,11 @@
             "description": "SECRETS_ENCRYPTION_KEYS is not configured on the server"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Test Secret",
         "tags": [
           "secrets"
@@ -30091,6 +31773,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Source Scores",
         "tags": [
           "intelligence"
@@ -30164,6 +31851,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Early Warning",
         "tags": [
           "intelligence"
@@ -30308,6 +32000,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Sr Entries",
         "tags": [
           "source-reliability"
@@ -30367,6 +32064,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Add Sr Entry",
         "tags": [
           "source-reliability"
@@ -30487,6 +32189,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Export Sr Entries",
         "tags": [
           "source-reliability"
@@ -30549,6 +32256,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Delete Sr Entry",
         "tags": [
           "source-reliability"
@@ -30619,6 +32331,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Update Sr Entry",
         "tags": [
           "source-reliability"
@@ -30688,6 +32405,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Confirm Sr Entry",
         "tags": [
           "source-reliability"
@@ -30744,6 +32466,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Sr Labels",
         "tags": [
           "source-reliability"
@@ -30794,6 +32521,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Review Sources",
         "tags": [
           "source-reliability"
@@ -30845,6 +32577,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Sr Stats",
         "tags": [
           "source-reliability"
@@ -30901,6 +32638,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Ungraded Sources",
         "tags": [
           "source-reliability"
@@ -30958,6 +32700,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Export STIX 2.1 bundle for a single article",
         "tags": [
           "stix"
@@ -31038,6 +32785,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Export STIX 2.1 bundle for IOC indicators",
         "tags": [
           "stix"
@@ -31102,6 +32854,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Export STIX 2.1 bundle for active PIRs",
         "tags": [
           "stix"
@@ -31159,6 +32916,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Export STIX 2.1 bundle for a Threat Actor profile",
         "tags": [
           "stix"
@@ -31210,6 +32972,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Ta Stats",
         "tags": [
           "threat-actor-groups"
@@ -31282,6 +33049,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Ta Watchlist Names",
         "tags": [
           "threat-actor-groups"
@@ -31345,6 +33117,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Watchlist Navigator Layer",
         "tags": [
           "threat-actor-groups"
@@ -31487,6 +33264,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Techstack",
         "tags": [
           "techstack"
@@ -31563,6 +33345,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Post Techstack",
         "tags": [
           "techstack"
@@ -31629,6 +33416,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Get Techstack Coverage",
         "tags": [
           "techstack"
@@ -31707,6 +33499,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Remove Techstack",
         "tags": [
           "techstack"
@@ -31792,6 +33589,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Patch Techstack",
         "tags": [
           "techstack"
@@ -31880,6 +33682,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Patch Exposure",
         "tags": [
           "techstack"
@@ -31968,6 +33775,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Patch Hosting",
         "tags": [
           "techstack"
@@ -32055,6 +33867,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Add Techstack Target",
         "tags": [
           "techstack"
@@ -32141,6 +33958,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Remove Techstack Target",
         "tags": [
           "techstack"
@@ -32377,6 +34199,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List Tweets",
         "tags": [
           "tweets"
@@ -32592,6 +34419,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Tweet Stats",
         "tags": [
           "tweets"

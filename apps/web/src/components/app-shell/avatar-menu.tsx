@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useTheme } from "next-themes";
 
 import { ChangePasswordDialog } from "@/components/change-password-dialog";
@@ -50,6 +51,9 @@ export function AvatarMenu() {
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setPwOpen(true)}>Change password</DropdownMenuItem>
+          <DropdownMenuItem render={<Link href="/account/tokens" />}>
+            Personal access tokens
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setTheme(nextTheme)}>
             {`Theme: switch to ${nextTheme}`}
           </DropdownMenuItem>

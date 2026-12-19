@@ -6,6 +6,19 @@ router `changelog.py`) -- parser-nya expect header persis
 `## [versi] - tanggal`, jangan ubah formatnya tanpa liat
 `apps/api/src/cti_api/routers/changelog.py`.
 
+## [0.8.22] - 2026-12-19
+
+**Fitur: personal access token (PAT) supaya user bisa memanggil API dari curl, Postman, atau skrip tanpa login web, dan halaman API docs jadi Swagger UI standar.** Satu migrasi (`c4f1a9e2d7b3`), tanpa kunci `.env` baru. nginx sekarang meneruskan `/api/` ke cti-api; deploy compose otomatis, host-nginx harus menerapkan `nginx-cti.conf.example` manual.
+
+### Ditambahkan
+- Token `vrp_...` yang dibuat user sendiri lewat menu avatar, "Personal access tokens" (`/account/tokens`): akses `read` (hanya GET/HEAD) atau `full`, masa berlaku wajib 1-365 hari (default 90), maksimal 20 token aktif per user. Token bertindak sebagai user pembuatnya dengan role, permission, dan client yang berlaku saat itu, jadi perubahan role langsung berlaku. Hanya hash sha256 yang disimpan; token asli muncul sekali saat dibuat.
+- Endpoint kelola token sendiri `/api/auth/tokens` (hanya sesi login) dan endpoint admin `/api/admin/personal-tokens` (permission `manage_users`), daftar admin di `/admin/tokens`. Audit `pat_create` dan `pat_revoke`.
+- Halaman `/api-docs` berupa Swagger UI standar (`swagger-ui-dist`) di tab baru. Tombol Authorize menerima PAT; bila kosong, request lewat `/api/proxy` memakai sesi.
+
+### Diubah
+- nginx meneruskan `/api/` ke cti-api, kecuali `/api/proxy/` dan `/api/auth/(login|logout|me)` yang tetap ke web; `/api/auth/init` mengembalikan 404 di host publik. Akibatnya `/api/auth/me` dengan PAT di host publik memberi 401 (dijawab web); uji PAT dengan mis. `/api/articles`.
+- Ganti password sendiri dan reset password oleh admin mencabut semua PAT user tersebut. PAT tidak bisa mengelola PAT, ganti password, atau logout. Token `read` ditolak (403) di endpoint POST walau hanya membaca, mis. `/api/cve/cisa-lookup`.
+
 ## [0.8.21] - 2026-11-18
 
 **Fitur: laporan bulanan "Logbook Threat Information Feeds" dibuat langsung dari registry scraper Vareon.** Laporan lama datang dari skrip di host Rundeck yang sudah dimatikan, jadi isinya menggambarkan job lama (194 dari 200 baris "Disabled"). Tanpa migrasi dan tanpa kunci `.env`; restart `beat` supaya jadwal baru terbaca.

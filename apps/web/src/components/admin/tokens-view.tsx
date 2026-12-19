@@ -318,7 +318,7 @@ function RevokeDialog({ target, onClose }: { target: ApiToken | null; onClose: (
 }
 
 /** Halaman API tokens (`/api/api-tokens`, permission `manage_api_tokens`). */
-export function TokensView() {
+export function TokensView({ children }: { children?: React.ReactNode }) {
   const can = useCan();
   const { status } = useAuth();
   const allowed = can("manage_api_tokens");
@@ -488,6 +488,7 @@ export function TokensView() {
         />
       )}
       {allowed && <RevokeDialog target={revokeTarget} onClose={() => setRevokeTarget(null)} />}
+      {children}
     </AdminFrame>
   );
 }

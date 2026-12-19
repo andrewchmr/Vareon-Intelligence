@@ -4,17 +4,20 @@ Untuk JWT encode/decode lihat `security.py`; untuk OIDC/SSO (Fase 7 lanjutan,
 
 from __future__ import annotations
 
+import datetime
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
-from typing import Any, TypedDict
+from typing import Any, Literal, NotRequired, TypedDict
 
 from cti_core.db.engine import get_async_session
-from cti_core.db.repositories.auth import AsyncRoleRepo
+from cti_core.db.repositories.auth import AsyncPersonalTokenRepo, AsyncRoleRepo
 from fastapi import Depends, Header, HTTPException, Request
+from fastapi.security import HTTPBearer
 from jose import JWTError
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from cti_api.personal_tokens import PAT_PREFIX, READ_METHODS, hash_pat, pat_status, user_client_ids
 from cti_api.rate_limit import get_redis_client
 from cti_api.security import decode_token
 from cti_api.token_revocation import is_revoked
@@ -32,6 +35,8 @@ __all__ = [
     "require_admin",
     "require_auth",
     "require_permission",
+    "require_permission_session_only",
+    "require_session_auth",
     "require_superadmin",
 ]
 
@@ -41,6 +46,9 @@ class AuthedUser(TypedDict):
     role: str
     client_ids: list[str]
     force_pw_change: bool
+    via: NotRequired[Literal["jwt", "pat"]]
+    """Cara caller terautentikasi: JWT sesi login atau personal access token (`vrp_`). Dibaca
+    `require_session_auth` untuk menolak PAT di endpoint yang hanya boleh lewat sesi."""
 
 
 # Selama `force_pw_change`, hanya endpoint ini yang boleh dipanggil.
@@ -61,14 +69,57 @@ async def get_redis() -> Redis:
     return get_redis_client()
 
 
+# Hanya untuk dokumentasi OpenAPI (skema `bearerAuth`: gembok + kotak Authorize di Swagger);
+# nilainya tetap dibaca dari header `Authorization` di bawah.
+_bearer_scheme = HTTPBearer(
+    scheme_name="bearerAuth",
+    auto_error=False,
+    description="JWT from /api/auth/login or a personal access token vrp_...",
+)
+
+
+async def _user_from_pat(request: Request, session: AsyncSession, token: str) -> AuthedUser:
+    """Cabang `vrp_` `get_current_user`: user dibaca live dari Postgres tiap request (role,
+    client, `force_pw_change`), jadi perubahan role langsung berlaku tanpa token baru. Redis
+    (revocation JWT) tidak dipakai; pencabutan PAT = `revoked_at` di baris token. Nilai token
+    tidak pernah di-log."""
+    repo = AsyncPersonalTokenRepo(session)
+    now = datetime.datetime.now(datetime.UTC)
+    row = await repo.get_by_hash(hash_pat(token))
+    # Satu pesan (sama dengan jalur JWT) untuk tidak dikenal/dicabut/kedaluwarsa/user hilang.
+    if row is None or row.user is None or pat_status(row, now) != "active":
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    if row.access != "full" and request.method not in READ_METHODS:
+        raise HTTPException(status_code=403, detail="Read-only token")
+    user = row.user
+    if user.force_pw_change and request.url.path not in _ALLOWED_WHILE_FORCED:
+        raise HTTPException(status_code=403, detail="Password change required")
+    authed = AuthedUser(
+        username=user.username,
+        role=user.role_name,
+        client_ids=user_client_ids(user),
+        force_pw_change=user.force_pw_change,
+        via="pat",
+    )
+    await repo.touch(row.id, now)
+    await session.commit()
+    return authed
+
+
 async def get_current_user(
     request: Request,
     authorization: str | None = Header(None),
     redis: Redis = Depends(get_redis),
+    session: AsyncSession = Depends(get_db),
+    _scheme: object = Depends(_bearer_scheme),
 ) -> AuthedUser:
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Not authenticated")
     token = authorization.split(" ", 1)[1]
+    # Token hasil copy-paste sering membawa spasi/newline; di-strip sekali di sini. `vrp_` yang
+    # tidak cocok berhenti di cabang PAT (401), tidak pernah jatuh ke decoder JWT.
+    if token.strip().startswith(PAT_PREFIX):
+        return await _user_from_pat(request, session, token.strip())
     try:
         payload: dict[str, Any] = decode_token(token)
     except JWTError as exc:
@@ -88,10 +139,20 @@ async def get_current_user(
         role=payload.get("role", "analyst"),
         client_ids=client_ids,
         force_pw_change=force_pw_change,
+        via="jwt",
     )
 
 
 async def require_auth(user: AuthedUser = Depends(get_current_user)) -> AuthedUser:
+    return user
+
+
+async def require_session_auth(user: AuthedUser = Depends(get_current_user)) -> AuthedUser:
+    """Seperti `require_auth`, tapi menolak personal access token: manajemen PAT, ganti password,
+    dan logout hanya lewat sesi login (token tidak boleh membuat/mencabut token lain atau
+    mengganti password pemiliknya)."""
+    if user.get("via") == "pat":
+        raise HTTPException(status_code=403, detail="Not allowed with a personal access token")
     return user
 
 
@@ -173,6 +234,21 @@ def require_permission(permission: str) -> Callable[..., Awaitable[AuthedUser]]:
 
     dependency.permission = permission  # type: ignore[attr-defined]
     dependency.__name__ = f"require_permission_{permission}"
+    return dependency
+
+
+def require_permission_session_only(permission: str) -> Callable[..., Awaitable[AuthedUser]]:
+    """`require_permission` + tolak caller PAT. Dibungkus (bukan ditumpuk dua dependency) supaya
+    atribut `.permission` tetap terbaca test cakupan permission route."""
+    inner = require_permission(permission)
+
+    async def dependency(user: AuthedUser = Depends(inner)) -> AuthedUser:
+        if user.get("via") == "pat":
+            raise HTTPException(status_code=403, detail="Not allowed with a personal access token")
+        return user
+
+    dependency.permission = permission  # type: ignore[attr-defined]
+    dependency.__name__ = f"session_only_{permission}"
     return dependency
 
 

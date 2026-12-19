@@ -1,3 +1,4 @@
 ignoredBuiltDependencies:
+  - "@scarf/scarf"
   - sharp
   - unrs-resolver

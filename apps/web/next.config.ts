@@ -25,6 +25,23 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Paritas dev dengan nginx prod: `/api/*` yang BUKAN route milik web (`/api/proxy`, `/api/auth/*`)
+  // diteruskan ke cti-api, jadi personal access token + Swagger bisa dipakai di `pnpm dev`. `fallback`
+  // jalan setelah route filesystem/dinamis, sehingga route app/api/ milik web selalu menang. Di prod
+  // nginx menjawab lebih dulu, rewrite ini tidak pernah terkena. Tujuannya di-resolve saat `next build`
+  // (output standalone), jadi di image prod ia praktis hanya berlaku di dev; prod bergantung pada nginx.
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: [],
+      fallback: [
+        {
+          source: "/api/:path*",
+          destination: `${process.env.API_BASE_URL ?? "http://localhost:8000"}/api/:path*`,
+        },
+      ],
+    };
+  },
   async headers() {
     // CSP penuh (script-src) dan HSTS sengaja belum dipasang: CSP butuh nonce untuk script inline
     // Next.js dan HSTS di host dengan sertifikat self-signed bisa mengunci pengguna keluar.

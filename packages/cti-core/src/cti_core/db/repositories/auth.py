@@ -28,6 +28,7 @@ from cti_core.db.models.auth import (
     Client,
     ClientCountry,
     PasswordPolicy,
+    PersonalAccessToken,
     Role,
     User,
     UserClient,
@@ -414,4 +415,111 @@ class AsyncApiTokenRepo:
                 ),
             )
             .values(last_used_at=func.now())
+        )
+
+
+class AsyncPersonalTokenRepo:
+    """Personal access token (`vrp_`). Nilai token tidak pernah lewat sini, hanya sha256-nya.
+    `get_by_hash`/`list_all` memuat `user` (joined) supaya auth bisa membangun `AuthedUser`
+    tanpa lazy load async; `user.clients` sudah `selectin` di model `User`."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    async def create(
+        self,
+        *,
+        user_id: int,
+        name: str,
+        token_prefix: str,
+        token_hash: str,
+        access: str,
+        expires_at: datetime.datetime,
+    ) -> PersonalAccessToken:
+        row = PersonalAccessToken(
+            user_id=user_id,
+            name=name,
+            token_prefix=token_prefix,
+            token_hash=token_hash,
+            access=access,
+            expires_at=expires_at,
+        )
+        self.session.add(row)
+        await self.session.flush()
+        await self.session.refresh(row)  # created_at (server default) + user (joined)
+        return row
+
+    async def get_by_hash(self, token_hash: str) -> PersonalAccessToken | None:
+        result = await self.session.execute(
+            select(PersonalAccessToken).where(PersonalAccessToken.token_hash == token_hash)
+        )
+        return result.unique().scalar_one_or_none()
+
+    async def get(self, token_id: int) -> PersonalAccessToken | None:
+        return await self.session.get(PersonalAccessToken, token_id)
+
+    async def list_for_user(self, user_id: int) -> list[PersonalAccessToken]:
+        result = await self.session.execute(
+            select(PersonalAccessToken)
+            .where(PersonalAccessToken.user_id == user_id)
+            .order_by(PersonalAccessToken.created_at.desc(), PersonalAccessToken.id.desc())
+        )
+        return list(result.unique().scalars().all())
+
+    async def list_all(self) -> list[PersonalAccessToken]:
+        result = await self.session.execute(
+            select(PersonalAccessToken).order_by(
+                PersonalAccessToken.created_at.desc(), PersonalAccessToken.id.desc()
+            )
+        )
+        return list(result.unique().scalars().all())
+
+    async def count_active(self, user_id: int, now: datetime.datetime) -> int:
+        """Token aktif = belum dicabut dan belum kedaluwarsa pada `now`."""
+        result = await self.session.execute(
+            select(func.count())
+            .select_from(PersonalAccessToken)
+            .where(
+                PersonalAccessToken.user_id == user_id,
+                PersonalAccessToken.revoked_at.is_(None),
+                PersonalAccessToken.expires_at > now,
+            )
+        )
+        return int(result.scalar_one())
+
+    async def revoke(self, token: PersonalAccessToken, *, by: str) -> PersonalAccessToken:
+        """Mencabut token; `revoked_at` pertama dipertahankan kalau sudah dicabut."""
+        if token.revoked_at is None:
+            token.revoked_at = datetime.datetime.now(datetime.UTC)
+            token.revoked_by = by
+            await self.session.flush()
+        return token
+
+    async def revoke_all_for_user(self, user_id: int, *, by: str) -> int:
+        """Mencabut semua token aktif milik user (ganti/reset password). Mengembalikan jumlahnya."""
+        result = cast(
+            CursorResult[Any],
+            await self.session.execute(
+                update(PersonalAccessToken)
+                .where(
+                    PersonalAccessToken.user_id == user_id,
+                    PersonalAccessToken.revoked_at.is_(None),
+                )
+                .values(revoked_at=func.now(), revoked_by=by)
+            ),
+        )
+        return result.rowcount
+
+    async def touch(self, token_id: int, now: datetime.datetime) -> None:
+        """Satu UPDATE bersyarat: hanya menulis kalau nilai lama lebih tua dari 60 detik."""
+        await self.session.execute(
+            update(PersonalAccessToken)
+            .where(
+                PersonalAccessToken.id == token_id,
+                or_(
+                    PersonalAccessToken.last_used_at.is_(None),
+                    PersonalAccessToken.last_used_at < now - datetime.timedelta(seconds=60),
+                ),
+            )
+            .values(last_used_at=now)
         )

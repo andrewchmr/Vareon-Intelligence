@@ -2,10 +2,16 @@
 # HANYA ${NGINX_*} yang diganti (lihat NGINX_ENVSUBST_FILTER di docker/nginx.Dockerfile);
 # semua $variabel lain di bawah adalah variabel nginx.
 #
-# Cuma WEB (Next.js BFF) yang di-proxy, dengan DUA pengecualian ke cti-api untuk klien mesin (P7b):
-# `/taxii2/` (server TAXII 2.1) dan `/api/v2/` (feed REST). Keduanya hanya menerima token API
-# (tanpa JWT web) dan hanya baca. Browser tetap tidak memanggil cti-api langsung: UI lewat /api/proxy/*
-# di web. Jalur API lain TIDAK dibuka; tes tests/unit/test_nginx_template.py menjaga daftar ini.
+# Default-nya WEB (Next.js BFF) yang di-proxy; ke cti-api hanya: `/taxii2/` (server TAXII 2.1),
+# `/api/v2/` (feed REST, token API mesin P7b) dan `/api/` (REST API penuh untuk personal access
+# token `vrp_` + Swagger UI). `/api/` memakai token yang sama dengan JWT UI sehingga hak aksesnya
+# mengikuti role pemilik token. Route /api/* milik web TETAP ke web: `/api/proxy/` dan
+# `/api/auth/{login,logout,me}` (lihat apps/web/src/app/api/). `/api/auth/init` (setup admin awal)
+# TIDAK boleh terjangkau dari luar, jadi dijawab 404 di edge. Urutan pencocokan nginx: exact (`=`)
+# lebih dulu, lalu prefix terpanjang, lalu regex (`~`) HANYA bila prefix pemenang bukan `^~`.
+# Prefix `/api/` sengaja TANPA `^~`, supaya regex `/api/auth/(login|logout|me)` menang atas `/api/`
+# (dan `/api/proxy/` menang atas `/api/` lewat prefix terpanjang). Browser UI tetap lewat
+# /api/proxy/* di web. Tes tests/unit/test_nginx_template.py menjaga daftar ini.
 #
 # WAJIB: `X-Forwarded-For $proxy_add_x_forwarded_for`. Rate limit login memakai IP klien dari header
 # ini (`TRUSTED_PROXY_HOPS=1` = SATU proxy tepercaya, yaitu nginx ini; lihat
@@ -97,6 +103,55 @@ server {
         proxy_set_header X-Forwarded-Host $http_host;
         proxy_read_timeout 300s;
         proxy_send_timeout 300s;
+    }
+
+    # REST API penuh untuk personal access token (`vrp_`) dan Swagger UI. Tanpa `^~` (lihat atas).
+    location /api/ {
+        set $cti_api http://api:8000;
+        proxy_pass $cti_api;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;   # <- WAJIB, lihat atas
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+
+    # Route /api/* milik web: harus ke web, bukan cti-api.
+    location /api/proxy/ {
+        set $cti_web http://web:3000;
+        proxy_pass $cti_web;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;   # <- WAJIB, lihat atas
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+
+    location ~ ^/api/auth/(login|logout|me)$ {
+        set $cti_web http://web:3000;
+        proxy_pass $cti_web;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;   # <- WAJIB, lihat atas
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+
+    # Setup admin awal: tidak boleh dijangkau dari luar (cti-api tidak mengaturnya di edge).
+    location = /api/auth/init {
+        return 404;
     }
 
     location / {

@@ -6,7 +6,13 @@
  *
  * Tanpa badge hitungan (keputusan user, redesign FigCraft): mockup menampilkannya, tapi angka itu
  * butuh query tambahan di setiap halaman demi dekorasi. */
-export type NavItem = { href: string; label: string; match?: string };
+export type NavItem = {
+  href: string;
+  label: string;
+  match?: string;
+  /** Dibuka di tab baru (halaman di luar app shell, mis. Swagger). */
+  external?: boolean;
+};
 
 export const NAV_PRIMARY: readonly NavItem[] = [
   { href: "/dashboard", label: "Dashboard" },
@@ -24,7 +30,7 @@ export const NAV_MORE: readonly NavItem[] = [
   { href: "/scrapers", label: "Scrapers" },
   { href: "/data-health", label: "Data health" },
   // Untuk semua user login: request dikirim dengan sesi user sendiri, jadi RBAC API yang membatasi.
-  { href: "/api-docs", label: "API docs" },
+  { href: "/api-docs", label: "API docs", external: true },
   // Admin punya beberapa sub-route (`/admin/roles`, ...): aktif untuk semua `/admin/*`.
   { href: "/admin/users", label: "Admin", match: "/admin" },
 ];
