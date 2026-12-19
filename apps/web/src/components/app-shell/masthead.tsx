@@ -88,7 +88,13 @@ export function Masthead() {
               return (
                 <DropdownMenuItem
                   key={item.href}
-                  render={<Link href={item.href} aria-current={active ? "page" : undefined} />}
+                  render={
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    />
+                  }
                   className={cn(active && "font-semibold text-foreground")}
                 >
                   {item.label}
