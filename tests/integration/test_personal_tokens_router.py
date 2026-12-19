@@ -9,7 +9,7 @@ from collections.abc import Callable
 
 import pytest
 from cti_api.personal_tokens import generate_pat, hash_pat
-from cti_api.security import hash_password
+from cti_api.security import hash_password, verify_password
 from cti_api.services.roles import ensure_system_roles
 from cti_core.db.models.auth import AuditLogEntry, PersonalAccessToken, User
 from cti_core.db.repositories.auth import AsyncClientRepo, AsyncPersonalTokenRepo, AsyncUserRepo
@@ -280,3 +280,47 @@ async def test_audit_has_no_token_value(
         assert r.target_id == str(body["id"])
         assert body["token"] not in json.dumps(r.detail)
         assert body["token"] not in r.target_id
+
+
+async def test_pat_cannot_reset_password(
+    api_client: AsyncClient, api_session: AsyncSession
+) -> None:
+    admin = await _user(api_session, "root-admin", role="admin")
+    _, token = await _pat(api_session, admin)
+    admin_id = admin.id
+    r = await api_client.post(
+        "/api/auth/users/root-admin/reset-password",
+        headers=_bearer(token),
+        json={"new_password": "NewP@ssw0rd456"},
+    )
+    assert r.status_code == 403
+    assert r.json()["detail"] == _FORBIDDEN
+    api_session.expire_all()
+    stored = await api_session.get(User, admin_id)
+    assert stored is not None
+    assert verify_password(_PASSWORD, stored.password_hash)
+
+
+async def test_password_lockout_revokes_pats(
+    api_client: AsyncClient,
+    api_session: AsyncSession,
+    auth_header: Callable[..., dict[str, str]],
+) -> None:
+    from cti_api.rate_limit import PASSWORD_FAILURE_LIMIT
+
+    user = await _user(api_session)
+    row, _ = await _pat(api_session, user)
+    row_id = row.id
+    await api_session.commit()
+    for _ in range(PASSWORD_FAILURE_LIMIT):
+        r = await api_client.post(
+            "/api/auth/change-password",
+            headers=auth_header(username="alice", role="analyst"),
+            json={"current_password": "wrong-password", "new_password": "NewP@ssw0rd456"},
+        )
+        assert r.status_code == 400
+    api_session.expire_all()
+    revoked = await AsyncPersonalTokenRepo(api_session).get(row_id)
+    assert revoked is not None
+    assert revoked.revoked_at is not None
+    assert revoked.revoked_by == "password-lockout"

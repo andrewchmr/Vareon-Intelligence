@@ -27,6 +27,7 @@ from cti_api.deps import (
     request_ip,
     require_auth,
     require_permission,
+    require_permission_session_only,
     require_session_auth,
 )
 from cti_api.personal_tokens import user_client_ids
@@ -159,7 +160,8 @@ async def logout(
     _user: AuthedUser = Depends(require_session_auth),
 ) -> dict[str, bool]:
     response.delete_cookie(key="cti_auth", path="/")
-    # token yang sudah lolos `require_auth` pasti ter-decode; cabut supaya tidak bisa dipakai lagi
+    # token yang sudah lolos `require_session_auth` pasti ter-decode; cabut supaya tidak bisa
+    # dipakai lagi
     if authorization:
         await revoke_token(redis, decode_token(authorization.split(" ", 1)[1]))
     return {"ok": True}
@@ -187,7 +189,7 @@ async def change_password(
     except ValueError:  # bcrypt menolak password > 72 byte: itu tebakan yang salah, bukan 500
         password_ok = False
     if not password_ok:
-        await note_password_failure(redis, user["username"])
+        await note_password_failure(redis, user["username"], session)
         raise HTTPException(status_code=400, detail="Current password is incorrect")
     await clear_password_failures(redis, user["username"])
     policy = await policy_service.get_policy(session)
@@ -359,7 +361,7 @@ async def reset_user_password(
     request: Request,
     session: AsyncSession = Depends(get_db),
     redis: Redis = Depends(get_redis),
-    admin: AuthedUser = Depends(require_permission("reset_password")),
+    admin: AuthedUser = Depends(require_permission_session_only("reset_password")),
 ) -> dict[str, bool]:
     await _forbid_admin_touching_superadmin(session, admin, username)
     user_repo = AsyncUserRepo(session)

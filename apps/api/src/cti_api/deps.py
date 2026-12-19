@@ -35,6 +35,7 @@ __all__ = [
     "require_admin",
     "require_auth",
     "require_permission",
+    "require_permission_session_only",
     "require_session_auth",
     "require_superadmin",
 ]
@@ -233,6 +234,21 @@ def require_permission(permission: str) -> Callable[..., Awaitable[AuthedUser]]:
 
     dependency.permission = permission  # type: ignore[attr-defined]
     dependency.__name__ = f"require_permission_{permission}"
+    return dependency
+
+
+def require_permission_session_only(permission: str) -> Callable[..., Awaitable[AuthedUser]]:
+    """`require_permission` + tolak caller PAT. Dibungkus (bukan ditumpuk dua dependency) supaya
+    atribut `.permission` tetap terbaca test cakupan permission route."""
+    inner = require_permission(permission)
+
+    async def dependency(user: AuthedUser = Depends(inner)) -> AuthedUser:
+        if user.get("via") == "pat":
+            raise HTTPException(status_code=403, detail="Not allowed with a personal access token")
+        return user
+
+    dependency.permission = permission  # type: ignore[attr-defined]
+    dependency.__name__ = f"session_only_{permission}"
     return dependency
 
 

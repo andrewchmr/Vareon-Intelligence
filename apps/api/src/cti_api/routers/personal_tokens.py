@@ -7,7 +7,6 @@ token lain."""
 from __future__ import annotations
 
 import datetime
-from collections.abc import Awaitable, Callable
 from typing import Any
 
 from cti_core.db.models.auth import PersonalAccessToken
@@ -23,7 +22,7 @@ from cti_api.deps import (
     AuthedUser,
     get_db,
     request_ip,
-    require_permission,
+    require_permission_session_only,
     require_session_auth,
 )
 from cti_api.personal_tokens import generate_pat, hash_pat, pat_status
@@ -38,21 +37,6 @@ MAX_ACTIVE_TOKENS = 20
 
 own_router = APIRouter(prefix="/api/auth/tokens", tags=["personal-tokens"])
 admin_router = APIRouter(prefix="/api/admin/personal-tokens", tags=["personal-tokens"])
-
-
-def _require_permission_session_only(permission: str) -> Callable[..., Awaitable[AuthedUser]]:
-    """`require_permission` + tolak caller PAT. Dibungkus (bukan ditumpuk dua dependency) supaya
-    atribut `.permission` tetap terbaca test cakupan permission route."""
-    inner = require_permission(permission)
-
-    async def dependency(user: AuthedUser = Depends(inner)) -> AuthedUser:
-        if user.get("via") == "pat":
-            raise HTTPException(status_code=403, detail="Not allowed with a personal access token")
-        return user
-
-    dependency.permission = permission  # type: ignore[attr-defined]
-    dependency.__name__ = f"session_only_{permission}"
-    return dependency
 
 
 def _out(row: PersonalAccessToken) -> dict[str, Any]:
@@ -147,7 +131,7 @@ async def revoke_own_token(
 @admin_router.get("", response_model=list[AdminPersonalTokenOut])
 async def list_all_tokens(
     session: AsyncSession = Depends(get_db),
-    _admin: AuthedUser = Depends(_require_permission_session_only("manage_users")),
+    _admin: AuthedUser = Depends(require_permission_session_only("manage_users")),
 ) -> list[dict[str, Any]]:
     return [_admin_out(r) for r in await AsyncPersonalTokenRepo(session).list_all()]
 
@@ -157,7 +141,7 @@ async def admin_revoke_token(
     token_id: int,
     request: Request,
     session: AsyncSession = Depends(get_db),
-    admin: AuthedUser = Depends(_require_permission_session_only("manage_users")),
+    admin: AuthedUser = Depends(require_permission_session_only("manage_users")),
 ) -> dict[str, Any]:
     repo = AsyncPersonalTokenRepo(session)
     row = await repo.get(token_id)

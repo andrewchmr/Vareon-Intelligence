@@ -12,8 +12,10 @@ from functools import lru_cache
 from typing import cast
 
 from cti_core.config import get_settings
+from cti_core.db.repositories.auth import AsyncPersonalTokenRepo, AsyncUserRepo
 from fastapi import HTTPException
 from redis.asyncio import Redis
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from cti_api.token_revocation import revoke_user_tokens
 
@@ -58,9 +60,11 @@ async def check_password_lockout(redis: Redis, username: str) -> None:
         )
 
 
-async def note_password_failure(redis: Redis, username: str) -> None:
+async def note_password_failure(redis: Redis, username: str, session: AsyncSession) -> None:
     """Catat satu kegagalan. Begitu batasnya tercapai SEMUA sesi akun itu dicabut: cookie yang
-    dipakai menebak mati, dan pemilik sah cukup login ulang dengan password-nya."""
+    dipakai menebak mati, dan pemilik sah cukup login ulang dengan password-nya. Semua personal
+    access token akun itu ikut dicabut (di-commit di sini karena pemanggil langsung menjawab 4xx
+    sesudahnya, sehingga transaksi request akan di-rollback)."""
     name = f"failures:pw:{username}"
     async with redis.pipeline(transaction=True) as pipe:
         pipe.set(name, 0, ex=PASSWORD_FAILURE_WINDOW_S, nx=True)
@@ -68,6 +72,12 @@ async def note_password_failure(redis: Redis, username: str) -> None:
         results = await pipe.execute()
     if cast(int, results[-1]) >= PASSWORD_FAILURE_LIMIT:
         await revoke_user_tokens(redis, username)
+        user = await AsyncUserRepo(session).get_by_username(username)
+        if user is not None:
+            await AsyncPersonalTokenRepo(session).revoke_all_for_user(
+                user.id, by="password-lockout"
+            )
+            await session.commit()
 
 
 async def clear_password_failures(redis: Redis, username: str) -> None:

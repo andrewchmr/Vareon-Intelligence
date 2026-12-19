@@ -253,7 +253,7 @@ async def _verify_reauth(
         )
     # bcrypt ~0,2 dtk: di thread supaya event loop API tidak tertahan.
     if not await asyncio.to_thread(_password_matches, password, user.password_hash):
-        await note_password_failure(redis, username)
+        await note_password_failure(redis, username, session)
         await AsyncAuditLogRepo(session).write(
             username=username, action="secret_reauth_failed", target_id=provider, ip_address=ip
         )
